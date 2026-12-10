@@ -9,7 +9,7 @@
   const SITE = {
     github: "https://github.com/luvuyobokwa1",
     // Replace with your live personal URL when you have one.
-    personalSite: "https://luvuy.github.io",
+    personalSite: "https://luvuyobokwa1.github.io/Personal-portfolio/",
     repos: {
       b2b: "https://github.com/luvuyobokwa1/b2b-client-portal",
       sprezzatura: "https://github.com/luvuyobokwa1/Sprezzatura",
@@ -51,7 +51,7 @@
         const bright = Math.random() > 0.97;
         ctx.fillStyle = bright
           ? "rgba(157, 255, 196, 0.9)"
-          : "rgba(0, 255, 136, 0.58)";
+          : "rgba(61, 220, 132, 0.42)";
 
         ctx.fillText(char, i * charWidth, drops[i]);
 
@@ -211,7 +211,7 @@
         "Race-style stats: time, pace and distance",
         "A lightweight leaderboard treatment for community energy"
       ],
-      tags: ["C#", "ASP.NET", "Java", "SQL"],
+      tags: ["C#", "ASP.NET", "SQL", "REST APIs"],
       repo: SITE.repos.runners,
       site: SITE.personalSite
     }

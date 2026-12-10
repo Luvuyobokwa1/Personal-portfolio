@@ -37,17 +37,20 @@ Open `app.js` and update the `SITE` object:
 
 ```js
 const SITE = {
-  github: "https://github.com/Luvuy",
-  personalSite: "https://luvuy.github.io", // replace with your live personal URL
+  github: "https://github.com/luvuyobokwa1",
+  personalSite: "https://luvuyobokwa1.github.io/Personal-portfolio/",
   repos: {
-    b2b: "https://github.com/Luvuy/b2b-client-portal",
-    sprezzatura: "https://github.com/Luvuy/Sprezzatura",
-    runners: "https://github.com/Luvuy/RunnersClub"
+    b2b: "https://github.com/luvuyobokwa1/b2b-client-portal",
+    sprezzatura: "https://github.com/luvuyobokwa1/Sprezzatura",
+    runners: "https://github.com/luvuyobokwa1/RunnersClub"
   }
 };
 ```
 
-The current personal-site URL is a placeholder (`https://luvuy.github.io`). Replace it with the real link before sharing.
+The site is served from GitHub Pages at `https://luvuyobokwa1.github.io/Personal-portfolio/`. If you change the repository name, update this URL in `index.html`, `app.js` and this file.
+
+Your LinkedIn profile is linked from the header photo and the contact card:
+`https://www.linkedin.com/in/luvuyo-bokwa-beokay/`
 
 ### Copy and content
 
@@ -55,7 +58,7 @@ Text lives directly in `index.html`. The project details/highlights/tags also li
 
 ### Tech stack
 
-The stack chips are a starting point for a modern web portfolio. Update them in `index.html` (and the modal data in `app.js`) to match the actual stack of each repository. The three repos are highlighted as B2B web app, brand/web experience, and community/event app.
+The stack chips reflect the current project direction: B2B and RunnersClub as C# / ASP.NET / SQL / REST APIs, and Sprezzatura as a C# / .NET desktop habit tracker. Update the chips and modal data to match each repository's final stack.
 
 ## Interactions
 

@@ -58,7 +58,7 @@ Text lives directly in `index.html`. The project details/highlights/tags also li
 
 ### Tech stack
 
-The stack chips reflect the current project direction: B2B and RunnersClub as C# / ASP.NET / SQL / REST APIs, and Sprezzatura as a C# / .NET desktop habit tracker. Update the chips and modal data to match each repository's final stack.
+The B2B repo is a .NET/Blazor CRM for tax consultants (C#, .NET, Blazor, SQL, REST APIs), Sprezzatura is a C#/.NET desktop habit tracker, and RunnersClub is a community event app. Update the chips and modal data to match each repository's final stack.
 
 ## Interactions
 

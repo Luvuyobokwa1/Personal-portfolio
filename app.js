@@ -175,15 +175,15 @@
   const PROJECTS = {
     b2b: {
       title: "b2b-client-portal",
-      kicker: "01 / B2B — Web workspace",
+      kicker: "01 / CRM — Client portal",
       description:
-        "A practical B2B workspace for projects, documents and team activity. It includes a clear dashboard, an empty state that tells users what to do next, and a layout that holds up from small screens to desktop.",
+        "A CRM project that helps tax consultants manage their client base. It's structured as a .NET solution with a Blazor front end, data access, services and tests, plus a core-ops API alongside the portal.",
       highlights: [
-        "A clear workspace status and empty state",
-        "Projects, documents and team views in one place",
-        "Responsive layouts that hold up from small screens to desktop"
+        "A CRM structure for managing a tax consultant's client base",
+        "A Blazor front end backed by data access and service layers",
+        "A solution with tests and a separate core-ops API"
       ],
-      tags: ["C#", "ASP.NET", "SQL", "REST APIs"],
+      tags: ["C#", ".NET", "Blazor", "SQL", "REST APIs"],
       repo: SITE.repos.b2b,
       site: SITE.personalSite
     },

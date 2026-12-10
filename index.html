@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUVUY — Portfolio</title>
+  <meta name="description" content="LUVUY — student developer building web products, brand experiences and community tools." />
+  <meta name="theme-color" content="#050706" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23050706'/><text x='32' y='43' font-family='monospace' font-size='30' text-anchor='middle' fill='%2300ff88'>&lt;/&gt;</text></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: "#050706",
+            soft: "#080c0a",
+            pulse: {
+              DEFAULT: "#00ff88",
+              deep: "#00b35c",
+              soft: "#9dffc4"
+            },
+            bone: "#e8f1ea"
+          },
+          fontFamily: {
+            sans: ['"Space Grotesk"', "ui-sans-serif", "system-ui", "sans-serif"],
+            mono: ['"JetBrains Mono"', "ui-monospace", "monospace"]
+          },
+          boxShadow: {
+            glow: "0 0 45px rgba(0, 255, 136, 0.16)",
+            glowSm: "0 0 22px rgba(0, 255, 136, 0.12)"
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="bg-ink font-sans text-bone antialiased selection:bg-pulse selection:text-ink">
+  <!-- ambient background -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <canvas id="matrixCanvas" aria-hidden="true"></canvas>
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_12%_8%,rgba(0,255,136,0.11),transparent_34%),radial-gradient(circle_at_88%_0%,rgba(0,255,136,0.06),transparent_30%),radial-gradient(circle_at_50%_100%,rgba(0,255,136,0.04),transparent_45%)]"></div>
+    <div class="bg-grid absolute inset-0"></div>
+    <div class="bg-scanlines absolute inset-0"></div>
+  </div>
+  <div id="cursorGlow" aria-hidden="true"></div>
+
+  <!-- navigation -->
+  <header class="fixed inset-x-0 top-0 z-40 border-b border-pulse/10 bg-ink/70 backdrop-blur-xl">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8" aria-label="Main navigation">
+      <a href="#top" class="group flex items-center gap-3 font-mono text-sm font-medium tracking-tight">
+        <span class="grid h-9 w-9 place-items-center border border-pulse/40 bg-pulse/10 font-mono text-sm text-pulse transition group-hover:bg-pulse group-hover:text-ink">&lt;/&gt;</span>
+        <span>LUVUY<span class="text-pulse">.</span></span>
+      </a>
+
+      <div class="hidden items-center gap-8 font-mono text-[11px] uppercase tracking-[0.18em] text-bone/55 md:flex">
+        <a class="link-underline hover:text-pulse" href="#work">Work</a>
+        <a class="link-underline hover:text-pulse" href="#stack">Stack</a>
+        <a class="link-underline hover:text-pulse" href="#skills">Skills</a>
+        <a class="link-underline hover:text-pulse" href="#achievements">Achievements</a>
+        <a class="link-underline hover:text-pulse" href="#contact">Contact</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span class="hidden items-center gap-2 rounded-full border border-pulse/20 bg-pulse/[0.04] px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-pulse/80 sm:flex">
+          <span class="relative flex h-1.5 w-1.5">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-pulse opacity-75"></span>
+            <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-pulse"></span>
+          </span>
+          building
+        </span>
+        <a href="https://github.com/Luvuy" target="_blank" rel="noreferrer" class="btn-ghost hidden items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] sm:flex">
+          <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.91-1.296 2.747-1.027 2.747-1.027.546 1.378.203 2.397.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.31.679.92.679 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.523 2 12 2Z" clip-rule="evenodd" />
+          </svg>
+          GitHub
+        </a>
+        <button id="menuBtn" class="btn-ghost grid h-9 w-9 place-items-center rounded-full md:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <div id="mobileMenu" class="hidden border-t border-pulse/10 bg-ink/95 px-5 py-4 md:hidden">
+      <div class="flex flex-col gap-1 font-mono text-xs uppercase tracking-[0.16em]">
+        <a class="rounded-lg px-3 py-2 text-bone/70 hover:bg-pulse/10 hover:text-pulse" href="#work">Work</a>
+        <a class="rounded-lg px-3 py-2 text-bone/70 hover:bg-pulse/10 hover:text-pulse" href="#stack">Stack</a>
+        <a class="rounded-lg px-3 py-2 text-bone/70 hover:bg-pulse/10 hover:text-pulse" href="#skills">Skills</a>
+        <a class="rounded-lg px-3 py-2 text-bone/70 hover:bg-pulse/10 hover:text-pulse" href="#achievements">Achievements</a>
+        <a class="rounded-lg px-3 py-2 text-bone/70 hover:bg-pulse/10 hover:text-pulse" href="#contact">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- hero -->
+    <section id="top" class="relative overflow-hidden pt-32 pb-16 lg:pt-44 lg:pb-24">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="grid items-center gap-14 lg:grid-cols-[1.08fr_0.92fr]">
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-3 rounded-full border border-pulse/20 bg-pulse/[0.04] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-bone/60">
+              <span class="h-1.5 w-1.5 rounded-full bg-pulse"></span>
+              student / developer / builder
+            </div>
+
+            <h1 class="mt-7 text-balance text-5xl font-semibold leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
+              Hi, I'm <span class="text-pulse">LUVUY</span>.<br />
+              I build digital things
+              <span class="relative inline-block text-bone/40">
+                with a pulse.
+                <svg class="absolute -bottom-2 left-0 h-3 w-full text-pulse/70" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M2 8C40 3 90 2 198 7" fill="none" stroke="currentColor" stroke-width="2" />
+                </svg>
+              </span>
+            </h1>
+
+            <p class="mt-7 max-w-xl text-base leading-relaxed text-bone/55 sm:text-lg">
+              I'm a student developer working across frontend, backend and the small details that make a product feel polished.
+              Currently exploring B2B tools, brand storytelling and community platforms — building in public and shipping what I learn.
+            </p>
+
+            <div class="mt-9 flex flex-wrap items-center gap-3">
+              <a href="#work" class="btn-lime inline-flex items-center gap-2 rounded-full px-6 py-3 font-mono text-xs uppercase tracking-[0.14em]">
+                View selected work
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                </svg>
+              </a>
+              <a href="https://github.com/Luvuy" target="_blank" rel="noreferrer" class="btn-ghost inline-flex items-center gap-2 rounded-full px-6 py-3 font-mono text-xs uppercase tracking-[0.14em]">
+                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.91-1.296 2.747-1.027 2.747-1.027.546 1.378.203 2.397.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.31.679.92.679 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.523 2 12 2Z" clip-rule="evenodd" />
+                </svg>
+                GitHub
+              </a>
+            </div>
+
+            <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-[10px] uppercase tracking-[0.18em] text-bone/35">
+              <span>3 flagship builds</span>
+              <span class="h-1 w-1 rounded-full bg-pulse/60"></span>
+              <span>frontend / backend / brand</span>
+              <span class="h-1 w-1 rounded-full bg-pulse/60"></span>
+              <span>open to collabs</span>
+            </div>
+          </div>
+
+          <!-- terminal card -->
+          <div class="relative z-10">
+            <div class="absolute -right-6 top-10 h-72 w-72 rounded-full bg-pulse/10 blur-[90px]"></div>
+            <div class="relative rounded-2xl border border-pulse/20 bg-[#070b09]/85 p-1 shadow-glow backdrop-blur">
+              <div class="mockup-bar flex items-center gap-2 rounded-t-2xl border-b border-pulse/10 px-4 py-3">
+                <span class="h-2 w-2 rounded-full bg-pulse/80"></span>
+                <span class="h-2 w-2 rounded-full bg-pulse/30"></span>
+                <span class="h-2 w-2 rounded-full bg-bone/15"></span>
+                <span class="ml-2 font-mono text-[9px] uppercase tracking-[0.2em] text-bone/30">~/portfolio — zsh</span>
+              </div>
+
+              <div class="space-y-3 p-5 font-mono text-[11px] leading-relaxed">
+                <p><span class="text-pulse">$</span> whoami</p>
+                <p class="text-bone/70">student developer / creative tinkerer</p>
+                <p><span class="text-pulse">$</span> cat stack.txt</p>
+                <p class="text-bone/70">javascript / html / css / tailwind</p>
+                <p class="text-bone/70">node / react / git &amp; github</p>
+                <p><span class="text-pulse">$</span> npm run build</p>
+                <p class="text-bone/70">&gt; building something real <span class="typed-caret"></span></p>
+              </div>
+            </div>
+
+            <div class="float-slow absolute -left-4 -bottom-6 rounded-xl border border-pulse/20 bg-ink/90 px-4 py-3 shadow-glowSm backdrop-blur">
+              <div class="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-pulse">
+                <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-pulse"></span>
+                now shipping
+              </div>
+              <p class="mt-1 text-xs text-bone/60">b2b-client-portal</p>
+            </div>
+
+            <div class="float-slower absolute -right-2 -top-6 rounded-xl border border-bone/10 bg-ink/90 px-4 py-3 backdrop-blur">
+              <p class="font-mono text-[9px] uppercase tracking-[0.16em] text-bone/40">current focus</p>
+              <p class="mt-1 text-xs text-bone/70">clean interfaces / real data</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- marquee -->
+    <div class="overflow-hidden border-y border-pulse/10 bg-pulse/[0.025]">
+      <div class="marquee-track flex w-max items-center gap-8 py-3 font-mono text-[10px] uppercase tracking-[0.24em] text-bone/35">
+        <div class="flex items-center gap-8">
+          <span>JavaScript</span><span>HTML5</span><span>CSS3</span><span>React</span><span>Node.js</span><span>Tailwind CSS</span><span>Git &amp; GitHub</span><span>REST APIs</span><span>Figma</span><span>UI / UX</span>
+        </div>
+        <div aria-hidden="true" class="flex items-center gap-8">
+          <span>JavaScript</span><span>HTML5</span><span>CSS3</span><span>React</span><span>Node.js</span><span>Tailwind CSS</span><span>Git &amp; GitHub</span><span>REST APIs</span><span>Figma</span><span>UI / UX</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- work -->
+    <section id="work" class="py-24 lg:py-32">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end" data-reveal>
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.3em] text-pulse">01 — Selected work</p>
+            <h2 class="mt-4 text-balance text-4xl font-semibold tracking-tight md:text-5xl">
+              Three repos.<br />
+              <span class="text-bone/35">One mindset.</span>
+            </h2>
+          </div>
+          <p class="max-w-sm text-sm leading-relaxed text-bone/45">
+            Each build started with a real problem: a clunky B2B workflow, a brand that needed to feel premium, or a community that needed a reason to show up.
+          </p>
+        </div>
+
+        <div class="mt-14 grid gap-5 lg:grid-cols-3">
+          <!-- b2b -->
+          <article class="project-card group flex flex-col rounded-2xl border border-pulse/15 bg-soft/70 transition duration-500 hover:-translate-y-1 hover:border-pulse/35" data-reveal>
+            <div class="project-glow"></div>
+            <div class="relative aspect-[4/3] overflow-hidden border-b border-pulse/10 bg-[#070a08]">
+              <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_15%,rgba(0,255,136,0.13),transparent_45%)]"></div>
+
+              <div class="flex h-full">
+                <aside class="mockup-sidebar w-[38%] border-r border-pulse/10 p-3">
+                  <div class="flex items-center gap-2 px-1 py-1.5">
+                    <span class="h-2 w-2 rounded-full bg-pulse"></span>
+                    <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-bone/40">portal</span>
+                  </div>
+                  <div class="mt-5 space-y-1.5">
+                    <div class="flex items-center gap-2 rounded-md bg-pulse/10 px-2 py-2 font-mono text-[9px] text-pulse">
+                      <span class="h-1.5 w-1.5 rounded-full bg-pulse"></span> Dashboard
+                    </div>
+                    <div class="flex items-center gap-2 rounded-md px-2 py-2 font-mono text-[9px] text-bone/35"><span class="h-1.5 w-1.5 rounded-full bg-bone/20"></span> Clients</div>
+                    <div class="flex items-center gap-2 rounded-md px-2 py-2 font-mono text-[9px] text-bone/35"><span class="h-1.5 w-1.5 rounded-full bg-bone/20"></span> Orders</div>
+                    <div class="flex items-center gap-2 rounded-md px-2 py-2 font-mono text-[9px] text-bone/35"><span class="h-1.5 w-1.5 rounded-full bg-bone/20"></span> Documents</div>
+                  </div>
+                  <div class="mt-6 rounded-lg border border-pulse/15 p-2">
+                    <div class="h-20 rounded bg-gradient-to-br from-pulse/25 via-pulse/5 to-transparent"></div>
+                  </div>
+                </aside>
+
+                <div class="flex-1 p-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="truncate font-mono text-[8px] text-bone/30">app.b2b-portal / dashboard</div>
+                    <div class="flex shrink-0 items-center gap-1">
+                      <span class="h-1.5 w-1.5 rounded-full bg-pulse/70"></span>
+                      <span class="h-1.5 w-1.5 rounded-full bg-bone/15"></span>
+                      <span class="h-1.5 w-1.5 rounded-full bg-bone/15"></span>
+                    </div>
+                  </div>
+
+                  <div class="mt-3 grid grid-cols-3 gap-2">
+                    <div class="rounded border border-pulse/10 bg-ink/40 p-2">
+                      <div class="font-mono text-[7px] uppercase tracking-[0.14em] text-bone/30">Clients</div>
+                      <div class="mt-1 text-sm font-semibold" data-count="128">0</div>
+                    </div>
+                    <div class="rounded border border-pulse/10 bg-ink/40 p-2">
+                      <div class="font-mono text-[7px] uppercase tracking-[0.14em] text-bone/30">Orders</div>
+                      <div class="mt-1 text-sm font-semibold" data-count="24">0</div>
+                    </div>
+                    <div class="rounded border border-pulse/10 bg-ink/40 p-2">
+                      <div class="font-mono text-[7px] uppercase tracking-[0.14em] text-bone/30">Revenue</div>
+                      <div class="mt-1 text-sm font-semibold">$18k</div>
+                    </div>
+                  </div>
+
+                  <div class="mt-3 rounded border border-pulse/10 bg-ink/40 p-2">
+                    <div class="flex items-center justify-between font-mono text-[7px] uppercase tracking-[0.14em] text-bone/30">
+                      <span>Recent orders</span>
+                      <span class="flex items-center gap-1 text-pulse"><span class="h-1 w-1 animate-pulse rounded-full bg-pulse"></span> live</span>
+                    </div>
+                    <div class="mt-2 space-y-1.5">
+                      <div class="flex items-center justify-between rounded bg-bone/[0.035] px-2 py-1.5">
+                        <div class="flex items-center gap-2">
+                          <span class="h-1.5 w-1.5 rounded-full bg-pulse/70"></span>
+                          <span class="font-mono text-[8px] text-bone/60">#1042</span>
+                        </div>
+                        <span class="font-mono text-[8px] text-bone/40">Northwind</span>
+                      </div>
+                      <div class="flex items-center justify-between rounded bg-bone/[0.035] px-2 py-1.5">
+                        <div class="flex items-center gap-2">
+                          <span class="h-1.5 w-1.5 rounded-full bg-pulse/40"></span>
+                          <span class="font-mono text-[8px] text-bone/60">#1043</span>
+                        </div>
+                        <span class="font-mono text-[8px] text-bone/40">Vertex</span>
+                      </div>
+                      <div class="flex items-center justify-between rounded bg-bone/[0.035] px-2 py-1.5">
+                        <div class="flex items-center gap-2">
+                          <span class="h-1.5 w-1.5 rounded-full bg-bone/20"></span>
+                          <span class="font-mono text-[8px] text-bone/60">#1044</span>
+                        </div>
+                        <span class="font-mono text-[8px] text-bone/40">Kite &amp; Co.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-3 flex items-end justify-between gap-2">
+                    <div class="flex-1 rounded border border-dashed border-pulse/15 p-2">
+                      <div class="flex h-10 items-end gap-1">
+                        <div class="w-1/4 rounded-t-sm bg-pulse/20" style="height: 45%"></div>
+                        <div class="w-1/4 rounded-t-sm bg-pulse/35" style="height: 70%"></div>
+                        <div class="w-1/4 rounded-t-sm bg-pulse/25" style="height: 55%"></div>
+                        <div class="w-1/4 rounded-t-sm bg-pulse/50" style="height: 90%"></div>
+                      </div>
+                    </div>
+                    <div class="font-mono text-[7px] uppercase tracking-[0.14em] text-bone/25">weekly sync</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,6,0.15),transparent_30%,transparent_70%,rgba(5,7,6,0.55))]"></div>
+            </div>
+
+            <div class="flex flex-1 flex-col p-5">
+              <div class="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-bone/35">
+                <span class="text-pulse">01 / B2B</span>
+                <span>Web app</span>
+              </div>
+              <h3 class="mt-3 text-xl font-semibold tracking-tight">b2b-client-portal</h3>
+              <p class="mt-2 text-sm leading-relaxed text-bone/45">
+                A practical portal for clients, orders and documents — built around clear data flow and a dashboard that makes the first screen useful.
+              </p>
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">JavaScript</span>
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">React</span>
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">Node.js</span>
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">PostgreSQL</span>
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">REST APIs</span>
+              </div>
+              <div class="mt-auto flex gap-2 pt-5">
+                <a href="https://github.com/Luvuy/b2b-client-portal" target="_blank" rel="noreferrer" class="btn-ghost flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 font-mono text-[9px] uppercase tracking-[0.12em]">
+                  <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.91-1.296 2.747-1.027 2.747-1.027.546 1.378.203 2.397.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.31.679.92.679 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.523 2 12 2Z" clip-rule="evenodd" />
+                  </svg>
+                  Repo
+                </a>
+                <button type="button" data-project="b2b" class="btn-ghost flex flex-1 items-center justify-center rounded-full border-pulse/30 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.12em]">
+                  Details
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- sprezzatura -->
+          <article class="project-card group flex flex-col rounded-2xl border border-pulse/15 bg-soft/70 transition duration-500 hover:-translate-y-1 hover:border-pulse/35" data-reveal>
+            <div class="project-glow"></div>
+            <div class="relative aspect-[4/3] overflow-hidden border-b border-pulse/10 bg-[#080c0a]">
+              <div class="fabric absolute inset-0"></div>
+              <div class="relative flex h-full flex-col p-4">
+                <div class="flex items-center justify-between font-mono text-[8px] uppercase tracking-[0.2em] text-bone/55">
+                  <span>SS / 26</span>
+                  <span>Atelier</span>
+                </div>
+
+                <div class="mt-5">
+                  <p class="font-mono text-[8px] uppercase tracking-[0.24em] text-pulse">New collection</p>
+                  <h3 class="mt-1 font-serif text-4xl leading-[0.9] tracking-tight">Sprezzatura</h3>
+                  <p class="mt-2 max-w-[14rem] text-[10px] leading-relaxed text-bone/45">
+                    Restrained style. Sharp details. A brand that speaks before it says anything.
+                  </p>
+                </div>
+
+                <div class="mt-4 grid min-h-0 flex-1 grid-cols-[1.2fr_0.8fr] gap-2">
+                  <div class="relative overflow-hidden rounded border border-bone/10">
+                    <div class="absolute inset-0 bg-[linear-gradient(145deg,#0d1a11,#1b3b28_45%,#080d0a)]"></div>
+                    <div class="absolute inset-0 bg-[repeating-linear-gradient(118deg,rgba(255,255,255,0.06)_0_1px,transparent_1px_9px)]"></div>
+                    <div class="absolute -right-8 -top-8 h-32 w-32 rounded-full border border-pulse/20"></div>
+                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,transparent_30%,rgba(0,0,0,0.55))]"></div>
+                    <div class="absolute bottom-2 left-2 font-mono text-[7px] uppercase tracking-[0.16em] text-bone/55">Look 01 / Silk</div>
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <div class="flex-1 rounded border border-bone/10 bg-bone/5"></div>
+                    <div class="h-1/3 rounded border border-bone/10 bg-bone/10"></div>
+                    <div class="h-1/3 rounded border border-bone/10 bg-bone/5"></div>
+                  </div>
+                </div>
+
+                <div class="mt-3 flex items-end justify-between gap-2 border-t border-bone/10 pt-3">
+                  <div class="flex items-center gap-3 font-mono text-[7px] uppercase tracking-[0.18em] text-bone/35">
+                    <span>Essentials</span><span>Etc.</span>
+                  </div>
+                  <div class="font-mono text-[7px] uppercase tracking-[0.18em] text-pulse/70">Scroll →</div>
+                </div>
+              </div>
+              <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(0,255,136,0.1),transparent_40%)]"></div>
+            </div>
+
+            <div class="flex flex-1 flex-col p-5">
+              <div class="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-bone/35">
+                <span class="text-pulse">02 / Brand</span>
+                <span>Web experience</span>
+              </div>
+              <h3 class="mt-3 text-xl font-semibold tracking-tight">Sprezzatura</h3>
+              <p class="mt-2 text-sm leading-relaxed text-bone/45">
+                An editorial brand experience for a fashion label — strong typography, a restrained palette, and motion that guides the eye.
+              </p>
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">HTML5</span>
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">CSS3</span>
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">JavaScript</span>
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">Responsive</span>
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">Figma</span>
+              </div>
+              <div class="mt-auto flex gap-2 pt-5">
+                <a href="https://github.com/Luvuy/Sprezzatura" target="_blank" rel="noreferrer" class="btn-ghost flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 font-mono text-[9px] uppercase tracking-[0.12em]">
+                  <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.91-1.296 2.747-1.027 2.747-1.027.546 1.378.203 2.397.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.31.679.92.679 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.523 2 12 2Z" clip-rule="evenodd" />
+                  </svg>
+                  Repo
+                </a>
+                <button type="button" data-project="sprezzatura" class="btn-ghost flex flex-1 items-center justify-center rounded-full px-3 py-2 font-mono text-[9px] uppercase tracking-[0.12em]">
+                  Details
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- runners club -->
+          <article class="project-card group flex flex-col rounded-2xl border border-pulse/15 bg-soft/70 transition duration-500 hover:-translate-y-1 hover:border-pulse/35" data-reveal>
+            <div class="project-glow"></div>
+            <div class="relative aspect-[4/3] overflow-hidden border-b border-pulse/10 bg-[#070b09]">
+              <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(0,255,136,0.12),transparent_45%)]"></div>
+
+              <div class="flex h-full flex-col p-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-mono text-[7px] uppercase tracking-[0.18em] text-bone/30">runnersclub / live</p>
+                    <p class="mt-0.5 text-xs font-semibold">Morning Run</p>
+                  </div>
+                  <span class="flex items-center gap-1.5 rounded-full border border-pulse/20 bg-pulse/10 px-2 py-1 font-mono text-[7px] uppercase tracking-[0.14em] text-pulse">
+                    <span class="h-1 w-1 animate-pulse rounded-full bg-pulse"></span> live
+                  </span>
+                </div>
+
+                <div class="relative mt-3 min-h-0 flex-1 overflow-hidden rounded border border-pulse/15 bg-[#050806]">
+                  <div class="bg-grid absolute inset-0 opacity-60"></div>
+                  <svg class="absolute inset-0 h-full w-full" viewBox="0 0 300 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <path id="runPath" d="M18 168 C64 138 82 74 142 82 S238 154 282 44" fill="none" stroke="#00ff88" stroke-width="2" stroke-dasharray="4 5" opacity="0.75" />
+                    <circle cx="142" cy="82" r="12" fill="#00ff88" opacity="0.12" />
+                    <circle id="runnerDot" cx="142" cy="82" r="4" fill="#e8f1ea" />
+                  </svg>
+                  <div class="absolute left-2 top-2 rounded border border-pulse/20 bg-ink/80 px-2 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-bone/55">5.2 km</div>
+                  <div class="absolute bottom-2 right-2 rounded border border-bone/10 bg-ink/80 px-2 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-bone/45">route 04</div>
+                </div>
+
+                <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+                  <div class="rounded border border-pulse/10 bg-ink/40 p-2">
+                    <div class="font-mono text-[7px] uppercase tracking-[0.14em] text-bone/30">Time</div>
+                    <div id="runTimer" class="mt-0.5 text-xs font-semibold">24:18</div>
+                  </div>
+                  <div class="rounded border border-pulse/10 bg-ink/40 p-2">
+                    <div class="font-mono text-[7px] uppercase tracking-[0.14em] text-bone/30">Pace</div>
+                    <div class="mt-0.5 text-xs font-semibold">4:27</div>
+                  </div>
+                  <div class="rounded border border-pulse/10 bg-ink/40 p-2">
+                    <div class="font-mono text-[7px] uppercase tracking-[0.14em] text-bone/30">Distance</div>
+                    <div class="mt-0.5 text-xs font-semibold">5.2</div>
+                  </div>
+                </div>
+
+                <div class="mt-2 flex items-center justify-between gap-2 rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-2">
+                  <div class="font-mono text-[7px] uppercase tracking-[0.14em] text-bone/40">Leaderboard</div>
+                  <button id="runBtn" type="button" class="font-mono text-[8px] uppercase tracking-[0.14em] text-pulse">
+                    Start run →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-1 flex-col p-5">
+              <div class="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-bone/35">
+                <span class="text-pulse">03 / Community</span>
+                <span>Event app</span>
+              </div>
+              <h3 class="mt-3 text-xl font-semibold tracking-tight">RunnersClub</h3>
+              <p class="mt-2 text-sm leading-relaxed text-bone/45">
+                A running community platform for events, training and leaderboards — designed to make a simple run feel like part of something bigger.
+              </p>
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">JavaScript</span>
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">React</span>
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">Charts</span>
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">Maps / UI</span>
+                <span class="rounded border border-pulse/15 bg-pulse/[0.04] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-bone/50">REST APIs</span>
+              </div>
+              <div class="mt-auto flex gap-2 pt-5">
+                <a href="https://github.com/Luvuy/RunnersClub" target="_blank" rel="noreferrer" class="btn-ghost flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 font-mono text-[9px] uppercase tracking-[0.12em]">
+                  <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.91-1.296 2.747-1.027 2.747-1.027.546 1.378.203 2.397.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.31.679.92.679 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.523 2 12 2Z" clip-rule="evenodd" />
+                  </svg>
+                  Repo
+                </a>
+                <button type="button" data-project="runners" class="btn-ghost flex flex-1 items-center justify-center rounded-full px-3 py-2 font-mono text-[9px] uppercase tracking-[0.12em]">
+                  Details
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- stack -->
+    <section id="stack" class="border-y border-pulse/10 bg-[#040706]/60 py-24 lg:py-32">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end" data-reveal>
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.3em] text-pulse">02 — Toolkit</p>
+            <h2 class="mt-4 text-balance text-4xl font-semibold tracking-tight md:text-5xl">
+              The stack I<br /><span class="text-bone/35">build with.</span>
+            </h2>
+          </div>
+          <p class="max-w-sm text-sm leading-relaxed text-bone/45">
+            A practical toolkit for turning ideas into responsive interfaces, working APIs and maintainable code — learned through projects, not just tutorials.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div class="group relative overflow-hidden rounded-2xl border border-pulse/20 bg-pulse/[0.04] p-6 md:col-span-2" data-reveal>
+            <div class="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-pulse/10 blur-3xl transition group-hover:bg-pulse/20"></div>
+            <div class="relative">
+              <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-pulse">
+                <span>01 / Frontend</span>
+                <span class="text-bone/30">interface</span>
+              </div>
+              <h3 class="mt-6 text-2xl font-semibold">Craft the layer users touch.</h3>
+              <p class="mt-2 max-w-md text-sm leading-relaxed text-bone/45">
+                Semantic structure, polished typography, responsive layouts and interactions that feel fast and deliberate.
+              </p>
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                <span class="rounded border border-pulse/20 bg-ink/50 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/70">JavaScript</span>
+                <span class="rounded border border-pulse/20 bg-ink/50 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/70">React</span>
+                <span class="rounded border border-pulse/20 bg-ink/50 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/70">HTML5</span>
+                <span class="rounded border border-pulse/20 bg-ink/50 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/70">CSS3</span>
+                <span class="rounded border border-pulse/20 bg-ink/50 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/70">Tailwind</span>
+                <span class="rounded border border-pulse/20 bg-ink/50 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/70">Figma</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-pulse/15 bg-soft/70 p-6 transition hover:border-pulse/35" data-reveal>
+            <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-pulse">02 / Backend</div>
+            <h3 class="mt-6 text-xl font-semibold">Make it work behind the scenes.</h3>
+            <p class="mt-2 text-sm leading-relaxed text-bone/45">
+              APIs, data models and the logic that keeps a product reliable.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-1.5">
+              <span class="rounded border border-pulse/15 bg-pulse/[0.03] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Node.js</span>
+              <span class="rounded border border-pulse/15 bg-pulse/[0.03] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Express</span>
+              <span class="rounded border border-pulse/15 bg-pulse/[0.03] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">REST</span>
+              <span class="rounded border border-pulse/15 bg-pulse/[0.03] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Auth</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-pulse/15 bg-soft/70 p-6 transition hover:border-pulse/35" data-reveal>
+            <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-pulse">03 / Data</div>
+            <h3 class="mt-6 text-xl font-semibold">Store and shape information.</h3>
+            <p class="mt-2 text-sm leading-relaxed text-bone/45">
+              Relational and document data, queried with intent.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-1.5">
+              <span class="rounded border border-pulse/15 bg-pulse/[0.03] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">PostgreSQL</span>
+              <span class="rounded border border-pulse/15 bg-pulse/[0.03] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">MongoDB</span>
+              <span class="rounded border border-pulse/15 bg-pulse/[0.03] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">SQL</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-pulse/15 bg-soft/70 p-6 transition hover:border-pulse/35" data-reveal>
+            <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-pulse">04 / Tooling</div>
+            <h3 class="mt-6 text-xl font-semibold">Move fast without breaking.</h3>
+            <p class="mt-2 text-sm leading-relaxed text-bone/45">
+              Version control, debugging and a workflow built for iteration.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-1.5">
+              <span class="rounded border border-pulse/15 bg-pulse/[0.03] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Git</span>
+              <span class="rounded border border-pulse/15 bg-pulse/[0.03] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">GitHub</span>
+              <span class="rounded border border-pulse/15 bg-pulse/[0.03] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">VS Code</span>
+              <span class="rounded border border-pulse/15 bg-pulse/[0.03] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Terminal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- skills -->
+    <section id="skills" class="py-24 lg:py-32">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end" data-reveal>
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.3em] text-pulse">03 — Skills</p>
+            <h2 class="mt-4 text-balance text-4xl font-semibold tracking-tight md:text-5xl">
+              What the work<br /><span class="text-bone/35">says about me.</span>
+            </h2>
+          </div>
+          <p class="max-w-sm text-sm leading-relaxed text-bone/45">
+            The stack is only half the story. These are the habits and strengths that show up in how I build, collaborate and learn.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-4 md:grid-cols-2">
+          <div class="rounded-2xl border border-pulse/15 bg-soft/70 p-6 md:p-8" data-reveal>
+            <div class="flex items-center gap-3">
+              <span class="grid h-10 w-10 place-items-center rounded-xl border border-pulse/25 bg-pulse/10 font-mono text-sm text-pulse">01</span>
+              <h3 class="text-xl font-semibold">Frontend engineering</h3>
+            </div>
+            <p class="mt-4 text-sm leading-relaxed text-bone/45">
+              I can turn a design or a rough idea into a working interface — handling layout, states, responsiveness and the details that make it feel finished.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-1.5">
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Semantic HTML</span>
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">CSS layout</span>
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Responsive</span>
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Accessibility basics</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-pulse/15 bg-soft/70 p-6 md:p-8" data-reveal>
+            <div class="flex items-center gap-3">
+              <span class="grid h-10 w-10 place-items-center rounded-xl border border-pulse/25 bg-pulse/10 font-mono text-sm text-pulse">02</span>
+              <h3 class="text-xl font-semibold">Backend &amp; data</h3>
+            </div>
+            <p class="mt-4 text-sm leading-relaxed text-bone/45">
+              I'm comfortable connecting a frontend to an API, structuring data and debugging the gap between what the screen shows and what the server knows.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-1.5">
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Node.js</span>
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">REST</span>
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Databases</span>
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Debugging</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-pulse/15 bg-soft/70 p-6 md:p-8" data-reveal>
+            <div class="flex items-center gap-3">
+              <span class="grid h-10 w-10 place-items-center rounded-xl border border-pulse/25 bg-pulse/10 font-mono text-sm text-pulse">03</span>
+              <h3 class="text-xl font-semibold">Product &amp; UI sense</h3>
+            </div>
+            <p class="mt-4 text-sm leading-relaxed text-bone/45">
+              I care about hierarchy, rhythm and clarity. A good interface should answer the next question before the user has to ask it.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-1.5">
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Typography</span>
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Layout</span>
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Motion</span>
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Brand</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-pulse/15 bg-soft/70 p-6 md:p-8" data-reveal>
+            <div class="flex items-center gap-3">
+              <span class="grid h-10 w-10 place-items-center rounded-xl border border-pulse/25 bg-pulse/10 font-mono text-sm text-pulse">04</span>
+              <h3 class="text-xl font-semibold">Learning &amp; collaboration</h3>
+            </div>
+            <p class="mt-4 text-sm leading-relaxed text-bone/45">
+              I ask questions early, iterate in public, and work well with people who care about the details as much as I do.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-1.5">
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Curiosity</span>
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Feedback</span>
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Communication</span>
+              <span class="rounded bg-pulse/[0.06] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-bone/60">Ownership</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- achievements -->
+    <section id="achievements" class="border-y border-pulse/10 bg-[#040706]/60 py-24 lg:py-32">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end" data-reveal>
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.3em] text-pulse">04 — Achievements</p>
+            <h2 class="mt-4 text-balance text-4xl font-semibold tracking-tight md:text-5xl">
+              Proof of work,<br /><span class="text-bone/35">not just promises.</span>
+            </h2>
+          </div>
+          <p class="max-w-sm text-sm leading-relaxed text-bone/45">
+            I'm currently in school, but I'm not waiting for the "right time" to build. These are the projects and habits that show how I work.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-4 md:grid-cols-3">
+          <div class="group rounded-2xl border border-pulse/20 bg-pulse/[0.04] p-6 transition hover:border-pulse/45" data-reveal>
+            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-pulse">
+              <span>01 / Build</span>
+              <span class="text-bone/30">2024 — now</span>
+            </div>
+            <h3 class="mt-8 text-xl font-semibold">Built in public.</h3>
+            <p class="mt-3 text-sm leading-relaxed text-bone/45">
+              Three GitHub projects — a B2B client portal, a brand experience and a running community platform — each shaped by real problems and repeated iterations.
+            </p>
+            <div class="mt-6 border-t border-pulse/15 pt-4 font-mono text-[9px] uppercase tracking-[0.16em] text-bone/35">
+              shipped / refined / repeated
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-pulse/15 bg-soft/70 p-6 transition hover:border-pulse/35" data-reveal>
+            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-pulse">
+              <span>02 / Learn</span>
+              <span class="text-bone/30">course + build</span>
+            </div>
+            <h3 class="mt-8 text-xl font-semibold">Learning by shipping.</h3>
+            <p class="mt-3 text-sm leading-relaxed text-bone/45">
+              Currently in school, applying coursework to real builds and turning feedback into the next version instead of just notes.
+            </p>
+            <div class="mt-6 border-t border-pulse/15 pt-4 font-mono text-[9px] uppercase tracking-[0.16em] text-bone/35">
+              theory → prototype → polish
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-pulse/15 bg-soft/70 p-6 transition hover:border-pulse/35" data-reveal>
+            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-pulse">
+              <span>03 / Detail</span>
+              <span class="text-bone/30">the overlooked</span>
+            </div>
+            <h3 class="mt-8 text-xl font-semibold">Care about the second click.</h3>
+            <p class="mt-3 text-sm leading-relaxed text-bone/45">
+              Spacing, empty states, keyboard flow and responsiveness — the parts that separate a demo from something that feels intentional.
+            </p>
+            <div class="mt-6 border-t border-pulse/15 pt-4 font-mono text-[9px] uppercase tracking-[0.16em] text-bone/35">
+              / detail / craft
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 grid gap-4 md:grid-cols-2">
+          <div class="flex flex-col justify-between rounded-2xl border border-pulse/15 bg-soft/70 p-6 md:p-8" data-reveal>
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-pulse">Education</p>
+              <h3 class="mt-4 text-2xl font-semibold">Currently in school.</h3>
+              <p class="mt-3 text-sm leading-relaxed text-bone/45">
+                Studying alongside my builds — keeping the academic side current while applying it to real interfaces, APIs and problems.
+              </p>
+            </div>
+            <div class="mt-6 font-mono text-[9px] uppercase tracking-[0.16em] text-bone/35">
+              program / coursework / projects
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-between rounded-2xl border border-pulse/20 bg-pulse/[0.04] p-6 md:p-8" data-reveal>
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-pulse">Availability</p>
+              <h3 class="mt-4 text-2xl font-semibold">Open to the right opportunity.</h3>
+              <p class="mt-3 text-sm leading-relaxed text-bone/45">
+                Internships, entry-level roles, collaborations and freelance builds. If it needs clean code, a better interface or a fresh pair of hands, I'd like to hear about it.
+              </p>
+            </div>
+            <a href="#contact" class="mt-6 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-pulse">
+              Start a conversation <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- contact / footer -->
+    <footer id="contact" class="relative overflow-hidden py-20 lg:py-28">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_100%,rgba(0,255,136,0.1),transparent_50%)]"></div>
+      <div class="relative mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="flex flex-col justify-between gap-12 md:flex-row md:items-end" data-reveal>
+          <div class="max-w-2xl">
+            <p class="font-mono text-[11px] uppercase tracking-[0.3em] text-pulse">05 — Contact</p>
+            <h2 class="mt-4 text-balance text-4xl font-semibold tracking-tight md:text-6xl">
+              Let's build<br /><span class="text-bone/35">something alive.</span>
+            </h2>
+            <p class="mt-5 max-w-lg text-sm leading-relaxed text-bone/45">
+              Whether it's an internship, a collaboration or a project with a clear problem, I'd love to hear what you're working on.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-3 font-mono text-sm">
+            <a href="https://github.com/Luvuy" target="_blank" rel="noreferrer" class="group inline-flex items-center gap-3 rounded-xl border border-pulse/20 bg-soft/70 px-4 py-3 transition hover:border-pulse/50 hover:bg-pulse/[0.06]">
+              <span class="grid h-9 w-9 place-items-center rounded-lg border border-pulse/20 bg-pulse/10 text-pulse">
+                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.91-1.296 2.747-1.027 2.747-1.027.546 1.378.203 2.397.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.31.679.92.679 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.523 2 12 2Z" clip-rule="evenodd" />
+                </svg>
+              </span>
+              <span>
+                <span class="block text-bone/80 group-hover:text-pulse">github.com/Luvuy</span>
+                <span class="block text-[10px] uppercase tracking-[0.16em] text-bone/30">GitHub / code</span>
+              </span>
+              <span class="ml-auto text-bone/25 transition group-hover:text-pulse">↗</span>
+            </a>
+
+            <a id="personalSiteLink" href="https://luvuy.github.io" target="_blank" rel="noreferrer" class="group inline-flex items-center gap-3 rounded-xl border border-pulse/20 bg-soft/70 px-4 py-3 transition hover:border-pulse/50 hover:bg-pulse/[0.06]">
+              <span class="grid h-9 w-9 place-items-center rounded-lg border border-pulse/20 bg-pulse/10 text-pulse">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0 0 3.5-3.5M12 12l3.5-3.5M12 12L8.5 15.5" />
+                </svg>
+              </span>
+              <span>
+                <span class="block text-bone/80 group-hover:text-pulse">Personal site</span>
+                <span class="block text-[10px] uppercase tracking-[0.16em] text-bone/30">Link / online</span>
+              </span>
+              <span class="ml-auto text-bone/25 transition group-hover:text-pulse">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="mt-14 flex flex-col justify-between border-t border-pulse/10 pt-6 font-mono text-[9px] uppercase tracking-[0.18em] text-bone/25 md:flex-row">
+          <span>© 2026 LUVUY — built with care &amp; code.</span>
+          <span>Designed in the matrix.</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- project details modal -->
+  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop absolute inset-0 bg-ink/85 backdrop-blur-sm" data-close></div>
+    <div class="modal-panel relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-pulse/25 bg-[#080c0a] p-6 shadow-glow sm:p-8">
+      <button type="button" data-close class="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-pulse/20 text-bone/60 transition hover:border-pulse/60 hover:text-pulse" aria-label="Close dialog">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+
+      <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-pulse" id="modalKicker">Selected project</div>
+      <h3 class="mt-3 pr-10 text-3xl font-semibold tracking-tight" id="modalTitle">Project</h3>
+      <p class="mt-3 text-sm leading-relaxed text-bone/50" id="modalDescription">Description</p>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-xl border border-pulse/15 bg-pulse/[0.03] p-4">
+          <p class="font-mono text-[9px] uppercase tracking-[0.18em] text-bone/35">What it shows</p>
+          <ul class="mt-3 space-y-2 text-sm text-bone/60" id="modalHighlights"></ul>
+        </div>
+        <div class="rounded-xl border border-pulse/15 bg-soft/70 p-4">
+          <p class="font-mono text-[9px] uppercase tracking-[0.18em] text-bone/35">Stack</p>
+          <div class="mt-3 flex flex-wrap gap-1.5" id="modalTags"></div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+        <a id="modalRepo" href="#" target="_blank" rel="noreferrer" class="btn-lime inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-3 font-mono text-xs uppercase tracking-[0.12em]">
+          View on GitHub
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a id="modalSite" href="#" target="_blank" rel="noreferrer" class="btn-ghost inline-flex flex-1 items-center justify-center rounded-full px-5 py-3 font-mono text-xs uppercase tracking-[0.12em]">
+          Personal link
+        </a>
+      </div>
+
+      <p class="mt-6 font-mono text-[9px] uppercase leading-relaxed tracking-[0.14em] text-bone/25">
+        Interactive preview is built with HTML / CSS / JS — no external assets required.
+      </p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

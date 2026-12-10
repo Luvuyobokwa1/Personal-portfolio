@@ -1,4 +1,4 @@
-# LUVUY — Personal Portfolio
+# LUVUYO — Personal Portfolio
 
 A dark, matrix-inspired single-page portfolio built with HTML, Tailwind CSS (CDN), and vanilla JavaScript. It highlights three GitHub projects — **b2b-client-portal**, **Sprezzatura**, and **RunnersClub** — with interactive CSS/JS mockups, a tech stack, skills, and an education/achievement section.
 

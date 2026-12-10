@@ -7,13 +7,13 @@
   "use strict";
 
   const SITE = {
-    github: "https://github.com/Luvuy",
+    github: "https://github.com/luvuyobokwa1",
     // Replace with your live personal URL when you have one.
     personalSite: "https://luvuy.github.io",
     repos: {
-      b2b: "https://github.com/Luvuy/b2b-client-portal",
-      sprezzatura: "https://github.com/Luvuy/Sprezzatura",
-      runners: "https://github.com/Luvuy/RunnersClub"
+      b2b: "https://github.com/luvuyobokwa1/b2b-client-portal",
+      sprezzatura: "https://github.com/luvuyobokwa1/Sprezzatura",
+      runners: "https://github.com/luvuyobokwa1/RunnersClub"
     }
   };
 
@@ -175,29 +175,29 @@
   const PROJECTS = {
     b2b: {
       title: "b2b-client-portal",
-      kicker: "01 / B2B — Web application",
+      kicker: "01 / B2B — Web workspace",
       description:
-        "A practical B2B client portal for managing clients, orders and documents in one place. The goal was a dashboard that feels useful on the first screen, not just a pile of features.",
+        "A practical B2B workspace for projects, documents and team activity. It includes a clear dashboard, an empty state that tells users what to do next, and a layout that holds up from small screens to desktop.",
       highlights: [
-        "A consolidated dashboard for client, order and document status",
-        "Clear information hierarchy for busy operations work",
+        "A clear workspace status and empty state",
+        "Projects, documents and team views in one place",
         "Responsive layouts that hold up from small screens to desktop"
       ],
-      tags: ["JavaScript", "React", "Node.js", "PostgreSQL", "REST APIs"],
+      tags: ["C#", "ASP.NET", "SQL", "REST APIs"],
       repo: SITE.repos.b2b,
       site: SITE.personalSite
     },
     sprezzatura: {
       title: "Sprezzatura",
-      kicker: "02 / Brand — Web experience",
+      kicker: "02 / Desktop — Habit tracker",
       description:
-        "An editorial brand experience for a fashion label. Strong typography, a restrained palette, and motion that guides the eye without getting in the way.",
+        "A C# desktop application that tracks habits. It gives you a simple daily view, streaks and progress so building consistency feels manageable rather than overwhelming.",
       highlights: [
-        "A bold editorial hierarchy built around the brand name",
-        "A restrained palette with a single green signal",
-        "Responsive composition that keeps the mood intact"
+        "A daily habit checklist with a clear progress view",
+        "Streaks and feedback that encourage consistency",
+        "A focused desktop app built with C# and .NET"
       ],
-      tags: ["HTML5", "CSS3", "JavaScript", "Responsive design", "Figma"],
+      tags: ["C#", ".NET", "Desktop app", "Habit tracking"],
       repo: SITE.repos.sprezzatura,
       site: SITE.personalSite
     },
@@ -211,7 +211,7 @@
         "Race-style stats: time, pace and distance",
         "A lightweight leaderboard treatment for community energy"
       ],
-      tags: ["JavaScript", "React", "Charts", "Maps / UI", "REST APIs"],
+      tags: ["C#", "ASP.NET", "Java", "SQL"],
       repo: SITE.repos.runners,
       site: SITE.personalSite
     }

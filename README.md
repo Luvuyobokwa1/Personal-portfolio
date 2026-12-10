@@ -18,11 +18,15 @@ http://localhost:4173/
 
 No build step is required. The page uses Tailwind's Play CDN and Google Fonts, so it needs internet access for those assets.
 
+On Windows, you can also double-click `start.bat` — it opens the site and starts a local server on port 4173.
+
 ## Files
 
 - `index.html` — page structure, project mockups, sections, modal
 - `styles.css` — background layers, grid/scanlines, mockup styling, animations, responsive tweaks
 - `app.js` — matrix rain, scroll reveals, counters, project modal, run-demo timer
+- `start.bat` — Windows launcher for the local server
+- `preview.png` — full-page visual preview
 - `README.md` — this file
 
 ## Customize
